@@ -9,11 +9,10 @@ module Logs
       payload = parse_body
       return render json: { error: "invalid JSON body" }, status: :bad_request if payload.nil?
 
-      if (error = validate_entry(payload))
+      entries, error = parse_ingest_entries(payload)
+      if error
         return render json: { error: error }, status: :unprocessable_entity
       end
-
-      entries = [ payload ]
 
       if LogIngestQueue.available?
         begin

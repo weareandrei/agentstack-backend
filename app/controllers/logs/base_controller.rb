@@ -3,6 +3,7 @@ module Logs
     DEFAULT_READ_LIMIT = 15
     MAX_READ_LIMIT = 100
     DASHBOARD_DEFAULT_READ_LIMIT = 100
+    MAX_INGEST_BATCH_SIZE = 1000
 
     private
 
@@ -17,8 +18,36 @@ module Logs
       LogIngestWriter.insert(project: project, entries: entries)
     end
 
+    def parse_ingest_entries(payload)
+      entries = case payload
+      when Hash
+        [ payload ]
+      when Array
+        if payload.empty?
+          return [ nil, "request body must contain at least one log entry" ]
+        end
+        if payload.size > MAX_INGEST_BATCH_SIZE
+          return [ nil, "request body must contain at most #{MAX_INGEST_BATCH_SIZE} log entries" ]
+        end
+        unless payload.all? { |entry| entry.is_a?(Hash) }
+          return [ nil, "each log entry must be a JSON object" ]
+        end
+
+        payload
+      else
+        return [ nil, "request body must be a JSON object or array of log objects" ]
+      end
+
+      entries.each do |entry|
+        if (error = validate_entry(entry))
+          return [ nil, error ]
+        end
+      end
+
+      [ entries, nil ]
+    end
+
     def validate_entry(entry)
-      return "request body must be a JSON object" unless entry.is_a?(Hash)
       return "message is required" if entry["message"].blank?
 
       nil
