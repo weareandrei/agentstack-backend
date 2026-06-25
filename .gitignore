@@ -33,3 +33,16 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+# OS files
+.DS_Store
+
+# Editor / IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+
+# Test coverage
+/coverage/
+
