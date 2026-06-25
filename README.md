@@ -8,7 +8,7 @@ You'll need Ruby 3.4+, PostgreSQL (we use Supabase), and optionally Redis for as
 
 ```bash
 bundle install
-# create .env with the variables below
+cp .env.example .env   # then fill in your values
 bin/rails db:migrate
 bin/rails server
 ```
@@ -22,14 +22,6 @@ bin/jobs
 ```
 
 Without Redis, logs still work — they just get written straight to the database on each request.
-
-## Environment
-
-Put these in `.env`:
-
-- `SUPABASE_URL` and `SUPABASE_ANON_KEY` — auth (signup / login / JWT)
-- `DATABASE_URL` — Postgres connection
-- `REDIS_URL` — optional; speeds up log ingest
 
 ## What lives where
 
